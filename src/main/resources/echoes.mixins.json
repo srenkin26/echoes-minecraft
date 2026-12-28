@@ -1,0 +1,2 @@
+{ "required": true, "package": "dev.echoes.mixin", "compatibilityLevel": "JAVA_25",
+  "mixins": ["DisplayAccessor", "ItemDisplayAccessor"], "injectors": { "defaultRequire": 1 } }

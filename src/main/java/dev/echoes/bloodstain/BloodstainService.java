@@ -1,5 +1,7 @@
 package dev.echoes.bloodstain;
 
+import dev.echoes.ghost.GhostManager;
+import dev.echoes.ghost.Recorder;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -37,6 +39,7 @@ public final class BloodstainService {
 
     private static void create(ServerPlayer player) {
         ServerLevel level = player.level();
+        var frames = Recorder.take(player);
         BlockPos pos = findSpot(level, player.blockPosition());
         if (pos == null) {
             return; // void or no free surface nearby
@@ -44,7 +47,7 @@ public final class BloodstainService {
         BloodstainData data = BloodstainData.get(level.getServer());
         level.setBlock(pos, BloodstainBlocks.BLOODSTAIN.defaultBlockState(), Block.UPDATE_ALL);
         data.add(new BloodstainRecord(player.getUUID(), player.getGameProfile().name(),
-                level.dimension(), pos.immutable(), System.currentTimeMillis()));
+                level.dimension(), pos.immutable(), System.currentTimeMillis(), frames));
         enforceLimits(level.getServer(), data, player);
     }
 
@@ -104,8 +107,11 @@ public final class BloodstainService {
 
     static void inspect(ServerLevel level, BlockPos pos, Player player) {
         BloodstainData.get(level.getServer()).find(level.dimension(), pos).ifPresentOrElse(
-                record -> player.sendOverlayMessage(
-                        Component.translatable("echoes.bloodstain.inspect", record.ownerName())),
+                record -> {
+                    player.sendOverlayMessage(
+                            Component.translatable("echoes.bloodstain.inspect", record.ownerName()));
+                    GhostManager.play(level, "stain:" + pos.asLong(), record.frames(), true);
+                },
                 () -> level.removeBlock(pos, false));
     }
 }
