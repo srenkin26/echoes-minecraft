@@ -1,0 +1,5 @@
+{ "variants": { "": [
+  { "model": "echoes:block/bloodstain" },
+  { "model": "echoes:block/bloodstain", "y": 90 },
+  { "model": "echoes:block/bloodstain", "y": 180 },
+  { "model": "echoes:block/bloodstain", "y": 270 } ] } }
